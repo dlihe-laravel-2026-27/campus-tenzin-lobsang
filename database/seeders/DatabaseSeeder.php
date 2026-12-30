@@ -11,6 +11,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // Every seeded user's password is "password" (see UserFactory).
         User::factory()->create([
             'name' => 'Ada Admin',
             'email' => 'admin@example.com',
@@ -23,63 +24,38 @@ class DatabaseSeeder extends Seeder
             'role' => 'organizer',
         ]);
 
+        // A second organizer, to check that organizers edit only their own events.
+        $otherOrganizer = User::factory()->create([
+            'name' => 'Omar Organizer',
+            'email' => 'organizer2@example.com',
+            'role' => 'organizer',
+        ]);
+
+        $clubs = collect([
+            Club::create(['name' => 'Robotics Club', 'description' => 'Build and program robots.']),
+            Club::create(['name' => 'Music Club', 'description' => 'Jam sessions, concerts and open mics.']),
+            Club::create(['name' => 'Debate Society', 'description' => 'Weekly debates on current topics.']),
+        ]);
+
+        // 15 events by Olivia (1 to 15) and 5 by Omar (16 to 20).
+        $events = Event::factory()->count(15)->create([
+            'user_id' => $organizer->id,
+            'club_id' => fn () => $clubs->random()->id,
+        ])->merge(Event::factory()->count(5)->create([
+            'user_id' => $otherOrganizer->id,
+            'club_id' => fn () => $clubs->random()->id,
+        ]));
+
+        // A student to log in as. Registered for 2 events, so "My Events" isn't empty.
         $student = User::factory()->create([
             'name' => 'Sam Student',
             'email' => 'student@example.com',
         ]);
+        $student->registeredEvents()->attach($events->random(2));
 
-        $alice = User::factory()->create([
-            'name' => 'Alice Attendee',
-            'email' => 'alice@example.com',
-        ]);
-
-        $cultural = Club::create([
-            'name' => 'Cultural Club',
-            'description' => 'Music, dance and cultural celebrations.',
-        ]);
-        $technical = Club::create([
-            'name' => 'Technical Club',
-            'description' => 'Coding workshops, hackathons and tech talks.',
-        ]);
-        $sports = Club::create([
-            'name' => 'Sports Club',
-            'description' => 'Outdoor games, tournaments and fitness.',
-        ]);
-
-        $fest = Event::create([
-            'user_id' => $organizer->id,
-            'club_id' => $cultural->id,
-            'title' => 'Annual Cultural Fest',
-            'description' => 'A celebration of music, dance and culture.',
-            'venue' => 'College Auditorium',
-            'event_date' => '2026-12-28',
-            'event_time' => '10:00:00',
-            'capacity' => 200,
-        ]);
-
-        $workshop = Event::create([
-            'user_id' => $organizer->id,
-            'club_id' => $technical->id,
-            'title' => 'Web Development Workshop',
-            'description' => 'Learn HTML, CSS, JavaScript and Laravel.',
-            'venue' => 'Computer Lab',
-            'event_date' => '2026-12-29',
-            'event_time' => '11:30:00',
-            'capacity' => 50,
-        ]);
-
-        Event::create([
-            'user_id' => $organizer->id,
-            'club_id' => $sports->id,
-            'title' => 'Sports Day',
-            'description' => 'Inter-college sports competitions.',
-            'venue' => 'College Ground',
-            'event_date' => '2027-01-05',
-            'event_time' => '09:00:00',
-            'capacity' => 300,
-        ]);
-
-        $fest->attendees()->attach($alice->id);
-        $workshop->attendees()->attach([$student->id, $alice->id]);
+        // 8 more students, each registered for 3 random events.
+        User::factory()->count(8)->create()->each(function (User $user) use ($events) {
+            $user->registeredEvents()->attach($events->random(3));
+        });
     }
 }
