@@ -2,15 +2,23 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Event extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
-        'club_id', 'title', 'description', 'venue', 'event_date', 'event_time', 'capacity'
+        'user_id', 'club_id', 'title', 'description', 'venue', 'event_date', 'event_time', 'capacity',
     ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function club(): BelongsTo
     {

@@ -1,7 +1,9 @@
 <x-layout title="Campus Events">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="fw-bold display-5 mb-0">Campus Events</h1>
-        <a href="{{ route('events.create') }}" class="btn btn-primary">New Event</a>
+        @can('create', App\Models\Event::class)
+            <a href="{{ route('events.create') }}" class="btn btn-primary">New Event</a>
+        @endcan
     </div>
 
     <div class="row g-4">

@@ -7,16 +7,18 @@
         <h1 class="fw-bold display-6 mb-3">{{ $club->name }}</h1>
         <p class="text-dark mb-4">{{ $club->description ?: 'No description yet.' }}</p>
 
-        <div class="d-flex gap-2">
-            <a href="{{ route('clubs.edit', $club) }}" class="btn btn-primary">Edit</a>
+        @can('update', $club)
+            <div class="d-flex gap-2">
+                <a href="{{ route('clubs.edit', $club) }}" class="btn btn-primary">Edit</a>
 
-            <form action="{{ route('clubs.destroy', $club) }}" method="POST"
-                  onsubmit="return confirm('Delete this club? All its events will also be deleted.')">
-                @csrf
-                @method('DELETE')
-                <button class="btn btn-danger">Delete</button>
-            </form>
-        </div>
+                <form action="{{ route('clubs.destroy', $club) }}" method="POST"
+                      onsubmit="return confirm('Delete this club? All its events will also be deleted.')">
+                    @csrf
+                    @method('DELETE')
+                    <button class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        @endcan
     </div>
 
     <h2 class="h4 mb-3">Events by {{ $club->name }}</h2>

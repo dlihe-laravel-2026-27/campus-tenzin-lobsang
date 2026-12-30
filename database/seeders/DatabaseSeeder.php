@@ -11,6 +11,18 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        User::factory()->create([
+            'name' => 'Ada Admin',
+            'email' => 'admin@example.com',
+            'role' => 'admin',
+        ]);
+
+        $organizer = User::factory()->create([
+            'name' => 'Olivia Organizer',
+            'email' => 'organizer@example.com',
+            'role' => 'organizer',
+        ]);
+
         $student = User::factory()->create([
             'name' => 'Sam Student',
             'email' => 'student@example.com',
@@ -35,6 +47,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $fest = Event::create([
+            'user_id' => $organizer->id,
             'club_id' => $cultural->id,
             'title' => 'Annual Cultural Fest',
             'description' => 'A celebration of music, dance and culture.',
@@ -45,6 +58,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $workshop = Event::create([
+            'user_id' => $organizer->id,
             'club_id' => $technical->id,
             'title' => 'Web Development Workshop',
             'description' => 'Learn HTML, CSS, JavaScript and Laravel.',
@@ -55,6 +69,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         Event::create([
+            'user_id' => $organizer->id,
             'club_id' => $sports->id,
             'title' => 'Sports Day',
             'description' => 'Inter-college sports competitions.',

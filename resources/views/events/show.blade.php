@@ -30,32 +30,38 @@
         </ul>
 
         <div class="mb-4">
-            @if ($isRegistered)
-                <form action="{{ route('registrations.destroy', $event) }}" method="POST">
+            @auth
+                @if ($isRegistered)
+                    <form action="{{ route('registrations.destroy', $event) }}" method="POST">
+                        @csrf
+                        @method('DELETE')
+                        <span class="badge text-bg-success me-2">You are registered</span>
+                        <button class="btn btn-outline-secondary btn-sm">Cancel registration</button>
+                    </form>
+                @elseif ($event->isFull())
+                    <button type="button" class="btn btn-secondary" disabled>This event is full</button>
+                @else
+                    <form action="{{ route('registrations.store', $event) }}" method="POST">
+                        @csrf
+                        <button class="btn btn-success">Register</button>
+                    </form>
+                @endif
+            @else
+                <a href="{{ route('login') }}" class="btn btn-primary">Log in to register</a>
+            @endauth
+        </div>
+
+        @can('update', $event)
+            <div class="d-flex gap-2">
+                <a href="{{ route('events.edit', $event) }}" class="btn btn-primary">Edit</a>
+
+                <form action="{{ route('events.destroy', $event) }}" method="POST"
+                      onsubmit="return confirm('Delete this event?')">
                     @csrf
                     @method('DELETE')
-                    <span class="badge text-bg-success me-2">You are registered</span>
-                    <button class="btn btn-outline-secondary btn-sm">Cancel registration</button>
+                    <button class="btn btn-danger">Delete</button>
                 </form>
-            @elseif ($event->isFull())
-                <button type="button" class="btn btn-secondary" disabled>This event is full</button>
-            @else
-                <form action="{{ route('registrations.store', $event) }}" method="POST">
-                    @csrf
-                    <button class="btn btn-success">Register</button>
-                </form>
-            @endif
-        </div>
-
-        <div class="d-flex gap-2">
-            <a href="{{ route('events.edit', $event) }}" class="btn btn-primary">Edit</a>
-
-            <form action="{{ route('events.destroy', $event) }}" method="POST"
-                  onsubmit="return confirm('Delete this event?')">
-                @csrf
-                @method('DELETE')
-                <button class="btn btn-danger">Delete</button>
-            </form>
-        </div>
+            </div>
+        @endcan
     </div>
 </x-layout>

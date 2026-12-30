@@ -6,6 +6,8 @@ use App\Http\Requests\EventRequest;
 use App\Models\Club;
 use App\Models\Event;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class EventController extends Controller
@@ -18,6 +20,8 @@ class EventController extends Controller
 
     public function create(): View
     {
+        Gate::authorize('create', Event::class);
+
         return view('events.create', [
             'clubs' => Club::orderBy('name')->get(),
         ]);
@@ -25,7 +29,12 @@ class EventController extends Controller
 
     public function store(EventRequest $request): RedirectResponse
     {
-        Event::create($request->validated());
+        Gate::authorize('create', Event::class);
+
+        $data = $request->validated();
+        $data['user_id'] = Auth::id();
+
+        Event::create($data);
 
         return redirect()->route('events.index')->with('success', 'Event created');
     }
@@ -37,12 +46,14 @@ class EventController extends Controller
 
         return view('events.show', [
             'event' => $event,
-            'isRegistered' => $event->attendees()->where('user_id', $this->currentStudent()->id)->exists(),
+            'isRegistered' => Auth::check() && $event->attendees()->where('user_id', Auth::id())->exists(),
         ]);
     }
 
     public function edit(Event $event): View
     {
+        Gate::authorize('update', $event);
+
         return view('events.edit', [
             'event' => $event,
             'clubs' => Club::orderBy('name')->get(),
@@ -51,6 +62,8 @@ class EventController extends Controller
 
     public function update(EventRequest $request, Event $event): RedirectResponse
     {
+        Gate::authorize('update', $event);
+
         $event->update($request->validated());
 
         return redirect()->route('events.show', $event)->with('success', 'Event updated');
@@ -58,6 +71,8 @@ class EventController extends Controller
 
     public function destroy(Event $event): RedirectResponse
     {
+        Gate::authorize('delete', $event);
+
         $event->delete();
 
         return redirect()->route('events.index')->with('success', 'Event deleted');

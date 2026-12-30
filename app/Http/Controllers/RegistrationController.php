@@ -4,13 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Event;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class RegistrationController extends Controller
 {
     public function index(): View
     {
-        $events = $this->currentStudent()
+        $events = Auth::user()
             ->registeredEvents()
             ->with('club')
             ->orderBy('event_date')
@@ -21,7 +22,7 @@ class RegistrationController extends Controller
 
     public function store(Event $event): RedirectResponse
     {
-        $student = $this->currentStudent();
+        $student = Auth::user();
 
         if ($event->attendees()->where('user_id', $student->id)->exists()) {
             return back()->with('error', 'You are already registered for this event.');
@@ -38,7 +39,7 @@ class RegistrationController extends Controller
 
     public function destroy(Event $event): RedirectResponse
     {
-        $event->attendees()->detach($this->currentStudent()->id);
+        $event->attendees()->detach(Auth::id());
 
         return back()->with('success', 'Your registration is cancelled.');
     }

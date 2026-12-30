@@ -38,14 +38,33 @@
                         <a class="nav-link {{ request()->routeIs('events.*') ? 'active' : '' }}" href="{{ route('events.index') }}">Events</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('registrations.index') ? 'active' : '' }}" href="{{ route('registrations.index') }}">My Events</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('clubs.*') ? 'active' : '' }}" href="{{ route('clubs.index') }}">Clubs</a>
-                    </li>
-                    <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('contact') ? 'active' : '' }}" href="{{ route('contact') }}">Contact</a>
                     </li>
+                    @guest
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('login') ? 'active' : '' }}" href="{{ route('login') }}">Log in</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('register') ? 'active' : '' }}" href="{{ route('register') }}">Register</a>
+                        </li>
+                    @endguest
+                    @auth
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('registrations.index') ? 'active' : '' }}" href="{{ route('registrations.index') }}">My Events</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('clubs.*') ? 'active' : '' }}" href="{{ route('clubs.index') }}">Clubs</a>
+                        </li>
+                        <li class="nav-item">
+                            <span class="navbar-text d-inline-block ms-lg-3 me-2">{{ Auth::user()->name }}</span>
+                        </li>
+                        <li class="nav-item">
+                            <form action="{{ route('logout') }}" method="POST">
+                                @csrf
+                                <button class="btn btn-outline-light btn-sm mt-1">Log out</button>
+                            </form>
+                        </li>
+                    @endauth
                 </ul>
             </div>
         </div>

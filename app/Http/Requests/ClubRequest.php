@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Club;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ClubRequest extends FormRequest
@@ -11,7 +12,13 @@ class ClubRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        $club = $this->route('club');
+
+        if ($club === null) {
+            return $this->user()->can('create', Club::class);
+        }
+
+        return $this->user()->can('update', $club);
     }
 
     /**

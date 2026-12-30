@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Event;
 use Illuminate\Foundation\Http\FormRequest;
 
 class EventRequest extends FormRequest
@@ -11,7 +12,13 @@ class EventRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        $event = $this->route('event');
+
+        if ($event === null) {
+            return $this->user()->can('create', Event::class);
+        }
+
+        return $this->user()->can('update', $event);
     }
 
     /**
